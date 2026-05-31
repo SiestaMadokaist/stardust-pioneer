@@ -8,7 +8,10 @@ pub use mage::MagePlugin;
 pub use rogue::RoguePlugin;
 pub use warrior::WarriorPlugin;
 
-use crate::combat::{Health, Movement, Speed};
+use crate::{
+    combat::Health,
+    movement::{Movement, Speed},
+};
 
 pub struct CharactersPlugin;
 
@@ -17,7 +20,16 @@ impl Plugin for CharactersPlugin {
         app.init_resource::<SelectedCharacter>()
             .add_plugins((WarriorPlugin, MagePlugin, RoguePlugin))
             .add_systems(Startup, (spawn_camera, spawn_selected_character))
-            .add_systems(Update, (read_player_direction, shared_movement).chain());
+            .add_systems(
+                Update,
+                (
+                    adjust_player_direction,
+                    adjust_projectile_direction,
+                    adjust_enemy_direction,
+                    apply_movement,
+                )
+                    .chain(),
+            );
     }
 }
 
@@ -59,17 +71,20 @@ fn spawn_selected_character(mut commands: Commands, selected: Res<SelectedCharac
     }
 }
 
-fn read_player_direction(
+const KEY_BINDING: [(KeyCode, (f32, f32)); 4] = [
+    (KeyCode::KeyW, (0f32, 1f32)),
+    (KeyCode::KeyA, (-1f32, 0f32)),
+    (KeyCode::KeyS, (0f32, -1f32)),
+    (KeyCode::KeyD, (1f32, 0f32)),
+];
+fn adjust_player_direction(
     keyboard: Res<ButtonInput<KeyCode>>,
     mut query: Query<&mut Movement, With<Player>>,
 ) {
-    let keys = vec![KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS, KeyCode::KeyD];
-    let direction = vec![(0., 1.), (-1., 0.), (0., -1.), (1., 0.)];
-
     let mut dx = 0.;
     let mut dy = 0.;
-    for (code, (ix, iy)) in keys.iter().zip(direction) {
-        if !keyboard.pressed(*code) {
+    for (code, (ix, iy)) in KEY_BINDING {
+        if !keyboard.pressed(code) {
             continue;
         }
         dx += ix;
@@ -84,12 +99,16 @@ fn read_player_direction(
     }
 }
 
-fn shared_movement(mut query: Query<(&Movement, &mut Transform), With<Player>>, time: Res<Time>) {
+fn adjust_enemy_direction() {}
+fn adjust_projectile_direction() {}
+
+fn apply_movement(mut query: Query<(&Movement, &mut Transform)>, time: Res<Time>) {
     let single = query.get_single_mut();
     match single {
         Err(_) => {}
         Ok((movement, mut transformation)) => {
-            transformation.translation = movement.translate(transformation.translation, time);
+            transformation.translation =
+                movement.translate(transformation.translation, time.into());
         }
     }
 }

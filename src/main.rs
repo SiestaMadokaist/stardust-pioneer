@@ -3,6 +3,7 @@ use bevy::prelude::*;
 mod characters;
 mod combat;
 mod enemies;
+mod movement;
 mod room;
 mod skills;
 mod state;

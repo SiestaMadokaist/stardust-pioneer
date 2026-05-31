@@ -1,5 +1,6 @@
 use crate::characters::{CharacterKind, CharacterStats, Player};
-use crate::combat::{Health, Speed};
+use crate::combat::Health;
+use crate::movement::Speed;
 use crate::skills::{SkillKind, SkillSlots};
 use bevy::prelude::*;
 

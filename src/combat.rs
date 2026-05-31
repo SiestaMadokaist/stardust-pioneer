@@ -1,5 +1,3 @@
-use std::{cell::OnceCell, sync::OnceLock};
-
 use bevy::prelude::*;
 
 pub struct CombatPlugin;
@@ -55,83 +53,5 @@ fn check_hits(
 fn despawn_dead(mut commands: Commands, dead: Query<Entity, With<Dead>>) {
     for e in &dead {
         commands.entity(e).despawn_recursive();
-    }
-}
-
-#[derive(Component)]
-pub struct Movement {
-    dx: f32,
-    dy: f32,
-    dz: f32,
-    speed: Speed,
-    m: OnceLock<f32>,
-}
-
-impl Movement {
-    pub fn speed(&self) -> Speed {
-        return self.speed;
-    }
-}
-
-#[derive(Clone, Copy)]
-pub struct Speed(pub f32);
-
-impl Movement {
-    pub fn new2(speed: Speed, dx: f32, dy: f32) -> Self {
-        Self::new3(speed, dx, dy, 0.)
-    }
-
-    pub fn new3(speed: Speed, dx: f32, dy: f32, dz: f32) -> Self {
-        Self {
-            dx,
-            dy,
-            dz,
-            speed,
-            m: OnceLock::new(),
-        }
-    }
-
-    fn magnitude(&self) -> &f32 {
-        self.m
-            .get_or_init(|| f32::sqrt(self.dx * self.dx + self.dy * self.dy + self.dz * self.dz))
-    }
-
-    fn normalize(&self, d: f32) -> f32 {
-        let m = self.magnitude();
-        match m {
-            0. => 0.,
-            _ => d / m,
-        }
-    }
-
-    fn nx(&self) -> f32 {
-        self.normalize(self.dx)
-    }
-
-    fn ny(&self) -> f32 {
-        self.normalize(self.dy)
-    }
-
-    fn nz(&self) -> f32 {
-        self.normalize(self.dz)
-    }
-
-    pub fn translate(&self, origin: Vec3, dt: Res<Time>) -> Vec3 {
-        let speed = &self.speed;
-        let multiplier = speed.0 * dt.delta_secs();
-        let magnitude = self.magnitude();
-        match magnitude {
-            0. => origin,
-            _ => {
-                let dx = self.nx() * multiplier;
-                let dy = self.ny() * multiplier;
-                let dz = self.nz() * multiplier;
-                Vec3 {
-                    x: origin.x + dx,
-                    y: origin.y + dy,
-                    z: origin.z + dz,
-                }
-            }
-        }
     }
 }
