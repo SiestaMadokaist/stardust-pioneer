@@ -1,0 +1,30 @@
+[package]
+name = "ferric-depths"
+version = "0.1.0"
+edition = "2021"
+
+# Check https://crates.io/crates/bevy for the latest version
+[dependencies]
+bevy        = "0.15"
+tokio       = { version = "1", features = ["full"] }
+rayon       = "1"
+crossbeam-channel = "0.5"
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+
+# `cargo run --features dev` uses dynamic linking for faster incremental compiles
+[features]
+dev = ["bevy/dynamic_linking"]
+
+# Keeps debug builds fast without sacrificing too much runtime perf
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
