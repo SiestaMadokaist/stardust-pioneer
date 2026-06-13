@@ -2,6 +2,7 @@ use bevy::prelude::*;
 
 mod characters;
 mod combat;
+mod deltatime;
 mod enemies;
 mod movement;
 mod room;
@@ -18,6 +19,8 @@ use skills::SkillsPlugin;
 use stats::StatsPlugin;
 use ui::UiPlugin;
 
+use crate::movement::MovementPlugin;
+
 fn main() {
     let title_plugin = WindowPlugin {
         primary_window: Some(Window {
@@ -31,6 +34,7 @@ fn main() {
         .add_plugins(DefaultPlugins.set(title_plugin))
         .init_state::<state::GameState>()
         .add_plugins((
+            MovementPlugin,
             CharactersPlugin,
             EnemiesPlugin,
             SkillsPlugin,

@@ -1,6 +1,6 @@
 use crate::characters::{CharacterKind, CharacterStats, Player};
 use crate::combat::Health;
-use crate::movement::Speed;
+use crate::movement::{Movement, Speed};
 use crate::skills::{SkillKind, SkillSlots};
 use bevy::prelude::*;
 
@@ -16,24 +16,29 @@ impl Plugin for MagePlugin {
 pub struct Mage;
 
 pub fn spawn(commands: &mut Commands) {
+    let speed = Speed(210.);
     commands.spawn((
         Mage,
         Player,
         CharacterKind::Mage,
         CharacterStats {
-            speed: Speed(210.),
+            speed,
             max_health: Health(80.),
             health: Health(80.),
             dash_cooldown: Timer::from_seconds(1.0, TimerMode::Once),
         },
         SkillSlots {
-            primary: Some(SkillKind::Fireball),
-            secondary: Some(SkillKind::Dash),
+            actives: [Some(SkillKind::Teleport), None, None, None, None],
             passives: vec![],
         },
+        Movement::init(speed),
         Transform::from_xyz(0., 0., 1.),
         Visibility::default(),
-        // TODO: Sprite { custom_size: Some(Vec2::splat(28.)), color: Color::srgb(0.8, 0.3, 1.0), ..default() }
+        Sprite {
+            custom_size: Some(Vec2::splat(28.)),
+            color: Color::srgb(0.8, 0.3, 1.0),
+            ..default()
+        },
     ));
 }
 

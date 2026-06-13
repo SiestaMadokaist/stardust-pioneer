@@ -1975,18 +1975,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ferric-depths"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "crossbeam-channel",
- "rayon",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
 name = "find-msvc-tools"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3486,6 +3474,18 @@ name = "profiling"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
+
+[[package]]
+name = "project-stardust-pioneer"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "crossbeam-channel",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tokio",
+]
 
 [[package]]
 name = "pxfm"

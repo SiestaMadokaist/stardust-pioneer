@@ -28,11 +28,10 @@ pub fn spawn(commands: &mut Commands) {
             dash_cooldown: Timer::from_seconds(0.6, TimerMode::Once),
         },
         SkillSlots {
-            primary: Some(SkillKind::Slash),
-            secondary: Some(SkillKind::Dash),
+            actives: [None, None, None, None, None],
             passives: vec![],
         },
-        Movement::new2(speed, 0., 0.),
+        Movement::init(speed),
         Transform::from_xyz(0., 0., 1.),
         Visibility::default(),
         Sprite {

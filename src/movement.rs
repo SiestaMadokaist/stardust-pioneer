@@ -1,5 +1,7 @@
 use bevy::prelude::*;
 
+use crate::deltatime::DeltaTime;
+
 #[derive(Component)]
 pub struct Movement {
     dx: f32,
@@ -15,19 +17,30 @@ impl Movement {
     }
 }
 
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub enum MoveStep {
+    Direction,
+    Perform,
+}
+
 #[derive(Clone, Copy)]
 pub struct Speed(pub f32);
 
-pub struct DeltaTime(f32);
-impl From<Res<'_, Time>> for DeltaTime {
-    fn from(value: Res<Time>) -> Self {
-        Self(value.delta_secs())
+pub struct MovementPlugin;
+impl Plugin for MovementPlugin {
+    fn build(&self, app: &mut App) {
+        app.configure_sets(Update, MoveStep::Direction.before(MoveStep::Perform))
+            .add_systems(Update, apply_movement.in_set(MoveStep::Perform));
     }
 }
 
 const MAGNITUDE_THRESHOLD: f32 = 0.00001;
 
 impl Movement {
+    pub fn init(speed: Speed) -> Self {
+        Self::new3(speed, 0., 0., 0.)
+    }
+
     pub fn new2(speed: Speed, dx: f32, dy: f32) -> Self {
         Self::new3(speed, dx, dy, 0.)
     }
@@ -64,7 +77,8 @@ impl Movement {
 
     pub fn translate(&self, origin: Vec3, dt: DeltaTime) -> Vec3 {
         let speed = &self.speed;
-        let multiplier = speed.0 * dt.0;
+        let delta: f32 = dt.into();
+        let multiplier: f32 = speed.0 * delta;
         let magnitude = self.magnitude;
         if magnitude < MAGNITUDE_THRESHOLD {
             return origin;
@@ -82,6 +96,7 @@ impl Movement {
 
 #[cfg(test)]
 mod tests {
+
     use super::*;
 
     fn testcases() -> [(Movement, (f32, f32, f32)); 5] {
@@ -98,6 +113,7 @@ mod tests {
     fn around(actual: f32, target: f32, percent_tolerance: f32) -> bool {
         let upperbound = target * (1. + percent_tolerance);
         let lowerbound = target * (1. - percent_tolerance);
+        println!("{} < {} < {}", lowerbound, actual, upperbound);
         if f32::abs(actual) > f32::abs(upperbound) {
             return false;
         }
@@ -110,13 +126,14 @@ mod tests {
     #[test]
     fn test_movement() {
         let test = testcases();
+        let tolerance = 0.001;
         for (movement, (dt, e_magnitude, e_distance)) in test {
             println!("");
             assert!(around(movement.magnitude, e_magnitude, 1.0));
             let origin = Vec3::new(10., 320., 100.);
-            let after = movement.translate(origin, DeltaTime(dt));
+            let after = movement.translate(origin, DeltaTime::new(dt));
             let distance = origin.distance(after);
-            assert!(around(distance, e_distance, 0.1));
+            assert!(around(distance, e_distance, tolerance));
             let dx = after.x - origin.x;
             let edx = movement.nx() * distance;
             println!("dx: {}; edx: {} ", dx, edx);
@@ -124,12 +141,18 @@ mod tests {
             let dy = after.y - origin.y;
             let edy = movement.ny() * distance;
             println!("dy: {}; edy: {} ", dy, edy);
-            assert!(around(dy, movement.ny() * dt * distance, 0.1));
+            assert!(around(dy, movement.ny() * distance, tolerance));
         }
     }
+}
 
-    // #[test]
-    // fn test_translate_zero_direction_returns_origin() {
-    //     // your test here
-    // }
+fn apply_movement(mut query: Query<(&Movement, &mut Transform)>, time: Res<Time>) {
+    let single = query.get_single_mut();
+    match single {
+        Err(_) => {}
+        Ok((movement, mut transformation)) => {
+            transformation.translation =
+                movement.translate(transformation.translation, time.into());
+        }
+    }
 }

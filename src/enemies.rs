@@ -28,6 +28,8 @@ pub struct EnemyStats {
     pub speed: f32,
 }
 
+pub fn adjust_enemy_direction() {}
+
 fn enemy_ai_dispatch(
     _enemies: Query<(Entity, &EnemyStats, &Transform), With<Enemy>>,
     _player: Query<&Transform, (With<crate::characters::Player>, Without<Enemy>)>,

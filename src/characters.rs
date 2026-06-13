@@ -1,4 +1,7 @@
-use bevy::prelude::*;
+use bevy::{
+    input::{keyboard::Key, mouse::MouseButtonInput},
+    prelude::*,
+};
 
 pub mod mage;
 pub mod rogue;
@@ -10,7 +13,8 @@ pub use warrior::WarriorPlugin;
 
 use crate::{
     combat::Health,
-    movement::{Movement, Speed},
+    movement::{MoveStep, Movement, Speed},
+    skills::SkillSlots,
 };
 
 pub struct CharactersPlugin;
@@ -20,16 +24,7 @@ impl Plugin for CharactersPlugin {
         app.init_resource::<SelectedCharacter>()
             .add_plugins((WarriorPlugin, MagePlugin, RoguePlugin))
             .add_systems(Startup, (spawn_camera, spawn_selected_character))
-            .add_systems(
-                Update,
-                (
-                    adjust_player_direction,
-                    adjust_projectile_direction,
-                    adjust_enemy_direction,
-                    apply_movement,
-                )
-                    .chain(),
-            );
+            .add_systems(Update, (read_input.in_set(MoveStep::Direction)));
     }
 }
 
@@ -71,44 +66,56 @@ fn spawn_selected_character(mut commands: Commands, selected: Res<SelectedCharac
     }
 }
 
-const KEY_BINDING: [(KeyCode, (f32, f32)); 4] = [
-    (KeyCode::KeyW, (0f32, 1f32)),
-    (KeyCode::KeyA, (-1f32, 0f32)),
-    (KeyCode::KeyS, (0f32, -1f32)),
-    (KeyCode::KeyD, (1f32, 0f32)),
+const MOVE_BINDING: [(KeyCode, (f32, f32)); 4] = [
+    (KeyCode::KeyW, (0., 1.)),
+    (KeyCode::KeyA, (-1., 0.)),
+    (KeyCode::KeyS, (0., -1.)),
+    (KeyCode::KeyD, (1., 0.)),
 ];
-fn adjust_player_direction(
-    keyboard: Res<ButtonInput<KeyCode>>,
-    mut query: Query<&mut Movement, With<Player>>,
-) {
+
+const SKILL_BINDING: [KeyCode; 5] = [
+    KeyCode::Digit1,
+    KeyCode::Digit2,
+    KeyCode::Digit3,
+    KeyCode::Digit4,
+    KeyCode::Digit5,
+];
+
+fn keyboard_direction(keyboard: &Res<ButtonInput<KeyCode>>) -> (f32, f32) {
     let mut dx = 0.;
     let mut dy = 0.;
-    for (code, (ix, iy)) in KEY_BINDING {
+    for (code, (ix, iy)) in MOVE_BINDING {
         if !keyboard.pressed(code) {
             continue;
         }
         dx += ix;
         dy += iy;
     }
+    (dx, dy)
+}
+
+fn get_activated_skill(keyboard: &Res<ButtonInput<KeyCode>>) -> (Option<usize>) {
+    for i in 0..SKILL_BINDING.len() {
+        if keyboard.pressed(SKILL_BINDING[i]) {
+            return Some(i);
+        }
+    }
+    None
+}
+
+fn read_input(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut query: Query<(&mut Movement, &mut SkillSlots), With<Player>>,
+) {
+    let (dx, dy) = keyboard_direction(&keyboard);
+
+    let skill_index = get_activated_skill(&keyboard);
     let res = query.get_single_mut();
     match res {
         Err(_) => {}
-        Ok(mut dir) => {
+        Ok((mut dir, mut skill)) => {
             *dir = Movement::new2(dir.speed(), dx, dy);
-        }
-    }
-}
-
-fn adjust_enemy_direction() {}
-fn adjust_projectile_direction() {}
-
-fn apply_movement(mut query: Query<(&Movement, &mut Transform)>, time: Res<Time>) {
-    let single = query.get_single_mut();
-    match single {
-        Err(_) => {}
-        Ok((movement, mut transformation)) => {
-            transformation.translation =
-                movement.translate(transformation.translation, time.into());
+            // skill.active_index
         }
     }
 }

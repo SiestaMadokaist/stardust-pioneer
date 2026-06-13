@@ -23,14 +23,14 @@ pub enum SkillKind {
     Dash,
     Slash,
     Fireball,
+    Teleport,
     // add more here as the game grows
 }
 
 /// Skill loadout — attach to any entity (player or enemy) that can use skills
 #[derive(Component, Default)]
 pub struct SkillSlots {
-    pub primary: Option<SkillKind>,
-    pub secondary: Option<SkillKind>,
+    pub actives: [Option<SkillKind>; 5],
     pub passives: Vec<SkillKind>,
 }
 
