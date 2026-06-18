@@ -1,5 +1,5 @@
-use bevy::prelude::*;
 use crate::enemies::{Enemy, EnemyStats};
+use bevy::prelude::*;
 
 pub struct RangedPlugin;
 
@@ -16,9 +16,14 @@ pub struct Ranged {
 
 pub fn spawn(commands: &mut Commands, pos: Vec2) {
     commands.spawn((
-        Ranged { fire_cooldown: Timer::from_seconds(2.0, TimerMode::Repeating) },
+        Ranged {
+            fire_cooldown: Timer::from_seconds(2.0, TimerMode::Repeating),
+        },
         Enemy,
-        EnemyStats { health: 30., speed: 100. },
+        EnemyStats {
+            health: 30.,
+            speed: 100.,
+        },
         Transform::from_xyz(pos.x, pos.y, 1.),
         Visibility::default(),
         // TODO: Sprite { custom_size: Some(Vec2::splat(26.)), color: Color::srgb(1.0, 0.7, 0.1), ..default() }

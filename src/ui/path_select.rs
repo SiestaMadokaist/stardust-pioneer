@@ -1,6 +1,6 @@
-use bevy::prelude::*;
 use crate::state::GameState;
 use crate::ui::despawn_screen;
+use bevy::prelude::*;
 
 pub struct PathSelectPlugin;
 
@@ -38,21 +38,24 @@ fn spawn_path_select(mut commands: Commands) {
         .with_children(|parent| {
             parent.spawn((
                 Text::new("Choose your path"),
-                TextFont { font_size: 40., ..default() },
+                TextFont {
+                    font_size: 40.,
+                    ..default()
+                },
             ));
             parent.spawn((
                 Text::new("[1] Combat room  [2] Elite room  [3] Treasure room"),
-                TextFont { font_size: 22., ..default() },
+                TextFont {
+                    font_size: 22.,
+                    ..default()
+                },
             ));
         });
     // TODO: pull actual room options from the background generator (room.rs channel)
     // TODO: show room type icons and difficulty indicators
 }
 
-fn path_select_input(
-    keyboard: Res<ButtonInput<KeyCode>>,
-    mut next: ResMut<NextState<GameState>>,
-) {
+fn path_select_input(keyboard: Res<ButtonInput<KeyCode>>, mut next: ResMut<NextState<GameState>>) {
     // TODO: store the chosen RoomKind as a resource before transitioning
     if keyboard.just_pressed(KeyCode::Digit1)
         || keyboard.just_pressed(KeyCode::Digit2)

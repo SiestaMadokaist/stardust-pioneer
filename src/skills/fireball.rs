@@ -1,5 +1,5 @@
-use bevy::prelude::*;
 use crate::skills::SkillActivated;
+use bevy::prelude::*;
 
 pub struct FireballPlugin;
 

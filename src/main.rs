@@ -4,6 +4,7 @@ mod characters;
 mod combat;
 mod deltatime;
 mod enemies;
+mod inputs;
 mod movement;
 mod room;
 mod skills;
@@ -19,7 +20,7 @@ use skills::SkillsPlugin;
 use stats::StatsPlugin;
 use ui::UiPlugin;
 
-use crate::movement::MovementPlugin;
+use crate::{inputs::ReadInputPlugin, movement::MovementPlugin};
 
 fn main() {
     let title_plugin = WindowPlugin {
@@ -34,6 +35,7 @@ fn main() {
         .add_plugins(DefaultPlugins.set(title_plugin))
         .init_state::<state::GameState>()
         .add_plugins((
+            ReadInputPlugin,
             MovementPlugin,
             CharactersPlugin,
             EnemiesPlugin,

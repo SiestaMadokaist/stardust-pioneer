@@ -1,13 +1,16 @@
-use bevy::prelude::*;
 use crate::state::GameState;
 use crate::ui::despawn_screen;
+use bevy::prelude::*;
 
 pub struct MainMenuPlugin;
 
 impl Plugin for MainMenuPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(GameState::MainMenu), spawn_main_menu)
-            .add_systems(OnExit(GameState::MainMenu), despawn_screen::<MainMenuScreen>)
+            .add_systems(
+                OnExit(GameState::MainMenu),
+                despawn_screen::<MainMenuScreen>,
+            )
             .add_systems(Update, menu_input.run_if(in_state(GameState::MainMenu)));
     }
 }
@@ -32,19 +35,22 @@ fn spawn_main_menu(mut commands: Commands) {
         .with_children(|parent| {
             parent.spawn((
                 Text::new("Stardust Frontier"),
-                TextFont { font_size: 64., ..default() },
+                TextFont {
+                    font_size: 64.,
+                    ..default()
+                },
             ));
             parent.spawn((
                 Text::new("Press Enter to start"),
-                TextFont { font_size: 24., ..default() },
+                TextFont {
+                    font_size: 24.,
+                    ..default()
+                },
             ));
         });
 }
 
-fn menu_input(
-    keyboard: Res<ButtonInput<KeyCode>>,
-    mut next: ResMut<NextState<GameState>>,
-) {
+fn menu_input(keyboard: Res<ButtonInput<KeyCode>>, mut next: ResMut<NextState<GameState>>) {
     if keyboard.just_pressed(KeyCode::Enter) {
         next.set(GameState::CharacterSelect);
     }

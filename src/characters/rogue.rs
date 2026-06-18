@@ -1,7 +1,7 @@
 use crate::characters::{CharacterKind, CharacterStats, Player};
 use crate::combat::Health;
 use crate::movement::Speed;
-use crate::skills::{SkillKind, SkillSlots};
+use crate::skills::{ActiveSkill, SkillSlots};
 use bevy::prelude::*;
 
 pub struct RoguePlugin;
@@ -26,10 +26,7 @@ pub fn spawn(commands: &mut Commands) {
             health: Health(90.),
             dash_cooldown: Timer::from_seconds(0.4, TimerMode::Once),
         },
-        SkillSlots {
-            actives: [None, None, None, None, None],
-            passives: vec![],
-        },
+        SkillSlots::default(),
         Transform::from_xyz(0., 0., 1.),
         Visibility::default(),
         // TODO: Sprite { custom_size: Some(Vec2::splat(24.)), color: Color::srgb(0.2, 0.8, 0.4), ..default() }

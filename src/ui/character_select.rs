@@ -1,7 +1,7 @@
-use bevy::prelude::*;
 use crate::characters::{CharacterKind, SelectedCharacter};
 use crate::state::GameState;
 use crate::ui::despawn_screen;
+use bevy::prelude::*;
 
 pub struct CharacterSelectPlugin;
 
@@ -39,11 +39,17 @@ fn spawn_character_select(mut commands: Commands) {
         .with_children(|parent| {
             parent.spawn((
                 Text::new("Choose your character"),
-                TextFont { font_size: 40., ..default() },
+                TextFont {
+                    font_size: 40.,
+                    ..default()
+                },
             ));
             parent.spawn((
                 Text::new("[1] Warrior  [2] Mage  [3] Rogue"),
-                TextFont { font_size: 24., ..default() },
+                TextFont {
+                    font_size: 24.,
+                    ..default()
+                },
             ));
         });
     // TODO: replace text labels with character cards showing stats + art

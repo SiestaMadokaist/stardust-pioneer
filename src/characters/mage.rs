@@ -1,7 +1,7 @@
 use crate::characters::{CharacterKind, CharacterStats, Player};
 use crate::combat::Health;
 use crate::movement::{Movement, Speed};
-use crate::skills::{SkillKind, SkillSlots};
+use crate::skills::{ActiveSkill, SkillSlots};
 use bevy::prelude::*;
 
 pub struct MagePlugin;
@@ -17,6 +17,9 @@ pub struct Mage;
 
 pub fn spawn(commands: &mut Commands) {
     let speed = Speed(210.);
+    let mut skill_slots = SkillSlots::default();
+    skill_slots.replace_active(0, ActiveSkill::Teleport);
+    skill_slots.replace_active(1, ActiveSkill::Fireball);
     commands.spawn((
         Mage,
         Player,
@@ -27,10 +30,7 @@ pub fn spawn(commands: &mut Commands) {
             health: Health(80.),
             dash_cooldown: Timer::from_seconds(1.0, TimerMode::Once),
         },
-        SkillSlots {
-            actives: [Some(SkillKind::Teleport), None, None, None, None],
-            passives: vec![],
-        },
+        skill_slots,
         Movement::init(speed),
         Transform::from_xyz(0., 0., 1.),
         Visibility::default(),

@@ -1,6 +1,6 @@
-use bevy::prelude::*;
-use crate::skills::SkillActivated;
 use crate::characters::CharacterStats;
+use crate::skills::SkillActivated;
+use bevy::prelude::*;
 
 pub struct DashPlugin;
 
